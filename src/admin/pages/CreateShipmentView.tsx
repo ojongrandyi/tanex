@@ -24,6 +24,8 @@ import {
   Heart
 } from 'lucide-react';
 import { resolveAddress, resolveAddressPrecise, resolveLocation, STATE_NAMES } from '../../services/geocodingService';
+import { PlaceInput } from '../../components/forms/PlaceInput';
+import { CAMEROON_REGIONS } from '../../data/cameroonPlaces';
 import { CountrySelect } from '../../components/forms/CountrySelect';
 import { PhoneInput } from '../../components/forms/PhoneInput';
 import { MeasureInput, MoneyInput, UnitToggle, useUnitLabels } from '../../components/forms/UnitControls';
@@ -1495,6 +1497,9 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
 
 
               {/* Shared US States Datalist */}
+              <datalist id="cm-regions-list">
+                {CAMEROON_REGIONS.map((r) => <option key={r} value={r} />)}
+              </datalist>
               <datalist id="us-states-list">
                 {Object.entries(STATE_NAMES).map(([code, name]) => (
                   <option key={code} value={code}>{code} — {name}</option>
@@ -1576,12 +1581,15 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
                   </div>
                   <div className="input-field">
                     <label htmlFor="sender-city">{TXT.city}</label>
-                    <input
+                    <PlaceInput
                       id="sender-city"
-                      type="text"
+                      country={senderCountry}
                       value={senderCity}
-                      onChange={e => setSenderCity(e.target.value)}
-                      placeholder={TXT.eGLagos}
+                      onChange={setSenderCity}
+                      onPick={(p) => setSenderState(p.region)}
+                      placeholder={senderCountry === 'CM' ? TXT.startTypingTownEGDouala : TXT.eGLagos}
+                      emptyText={TXT.noMatchUsedAsTyped}
+                      listLabel={TXT.townsInCameroon}
                     />
                   </div>
                 </div>
@@ -1592,7 +1600,7 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
                     <input
                       id="sender-region"
                       type="text"
-                      list={senderCountry === 'US' ? 'us-states-list' : undefined}
+                      list={senderCountry === 'US' ? 'us-states-list' : senderCountry === 'CM' ? 'cm-regions-list' : undefined}
                       value={senderState}
                       onChange={e => setSenderState(senderCountry === 'US' ? e.target.value.toUpperCase() : e.target.value)}
                       maxLength={60}
@@ -1679,12 +1687,15 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
                   </div>
                   <div className="input-field">
                     <label htmlFor="recipient-city">{TXT.city}</label>
-                    <input
+                    <PlaceInput
                       id="recipient-city"
-                      type="text"
+                      country={recipientCountry}
                       value={recipientCity}
-                      onChange={e => setRecipientCity(e.target.value)}
-                      placeholder={TXT.eGLondon}
+                      onChange={setRecipientCity}
+                      onPick={(p) => setRecipientState(p.region)}
+                      placeholder={recipientCountry === 'CM' ? TXT.startTypingTownEGDouala : TXT.eGLondon}
+                      emptyText={TXT.noMatchUsedAsTyped}
+                      listLabel={TXT.townsInCameroon}
                     />
                   </div>
                 </div>
@@ -1695,7 +1706,7 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
                     <input
                       id="recipient-region"
                       type="text"
-                      list={recipientCountry === 'US' ? 'us-states-list' : undefined}
+                      list={recipientCountry === 'US' ? 'us-states-list' : recipientCountry === 'CM' ? 'cm-regions-list' : undefined}
                       value={recipientState}
                       onChange={e => setRecipientState(recipientCountry === 'US' ? e.target.value.toUpperCase() : e.target.value)}
                       maxLength={60}
@@ -3289,7 +3300,7 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
 
                 <div className="final-price-strip">
                   <span>{TXT.finalShippingPrice}</span>
-                  <strong className="font-mono text-blue">{money.format(finalPrice)} {money.currency}</strong>
+                  <strong className="font-mono text-blue">{money.format(finalPrice)}{money.currency === 'XAF' ? '' : ` ${money.currency}`}</strong>
                 </div>
               </div>
 
@@ -3677,7 +3688,7 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
                   <div className="seg-grid-2">
                     <div>
                       <small>{TXT.internalFinalPrice}</small>
-                      <strong className="text-emerald font-mono">{money.format(finalPrice)} {money.currency}</strong>
+                      <strong className="text-emerald font-mono">{money.format(finalPrice)}{money.currency === 'XAF' ? '' : ` ${money.currency}`}</strong>
                     </div>
                     <div>
                       <small>{TXT.serviceLevel2}</small>

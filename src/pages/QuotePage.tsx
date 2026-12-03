@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircle2, MapPin, Send, FileText, Truck, User, Package, RotateCcw, AlertCircle, ListChecks } from 'lucide-react';
 import { api } from '../services/api';
 import { useAdminData } from '../context/AdminDataContext';
+import { PlaceInput } from '../components/forms/PlaceInput';
 import { CountrySelect } from '../components/forms/CountrySelect';
 import { PhoneInput } from '../components/forms/PhoneInput';
 import { MeasureInput, MoneyInput, UnitToggle, useUnitLabels } from '../components/forms/UnitControls';
@@ -231,7 +232,7 @@ export const QuotePage: React.FC<QuotePageProps> = ({ onNavigate, initialService
                       </div>
                       <div className="form-group">
                         <label htmlFor={`${side.key}-city`}>{t('form.city')} {req}</label>
-                        <input id={`${side.key}-city`} type="text" required value={side.city} onChange={(e) => side.setCity(e.target.value)} placeholder={side.placeholder} className="tx-form-input" />
+                        <PlaceInput id={`${side.key}-city`} country={side.country} required value={side.city} onChange={side.setCity} onPick={(p) => side.setRegion(p.region)} placeholder={side.country === 'CM' ? t('form.cityPickPlaceholder') : side.placeholder} emptyText={t('form.cityNoMatch')} listLabel={t('form.cityListLabel')} className="tx-form-input" />
                       </div>
                     </div>
                     <div className="form-row-2">

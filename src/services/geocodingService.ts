@@ -8,6 +8,7 @@
 
 import { ROUTING_HUBS as GATEWAYS, getRoutingHub as getGateway, type RoutingHub as Gateway } from '../data/routingHubs.js';
 import { US_STATE_ZONES, timeZoneForPlace } from '../shared/timeZones.js';
+import { CAMEROON_PLACES, type CameroonPlace } from '../data/cameroonPlaces.js';
 
 export interface GeoLocationResult {
   formattedAddress?: string;
@@ -208,6 +209,25 @@ export const GLOBAL_GATEWAY_DATABASE: Record<string, GeoLocationResult> = Object
 );
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+
+// Cameroon towns (GeoNames, src/data/cameroonPlaces.ts): exact offline matches, accent-insensitive.
+const CAMEROON_BY_NAME = new Map<string, CameroonPlace>();
+for (const p of CAMEROON_PLACES) {
+  for (const k of [p.name, p.ascii]) {
+    const key = k.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+    if (!CAMEROON_BY_NAME.has(key)) CAMEROON_BY_NAME.set(key, p);
+  }
+}
+
+export function resolveCameroonPlace(city: string): GeoLocationResult | null {
+  const key = (city || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+  const p = key ? CAMEROON_BY_NAME.get(key) : undefined;
+  if (!p) return null;
+  return {
+    city: p.name, state: 'CM', stateFull: p.region, country: 'Cameroon', countryCode: 'CM',
+    lat: p.lat, lng: p.lng, timezone: 'Africa/Douala', facilityName: `${p.name} Terminal`, isExactCoordinate: true
+  };
+}
 
 /**
  * Matches free text against the gateway table: a gateway code ("LOS"), a city ("Lagos",
@@ -498,6 +518,16 @@ export function resolveLocation(input: string): GeoLocationResult | null {
   const gatewayMatch = resolveGatewayLocation(input);
   if (gatewayMatch) return gatewayMatch;
 
+  // 0b. Cameroon towns: "Kumba", "Kumba, Cameroon" or "Kumba, CM"
+  {
+    const [c, r] = input.split(',').map((x) => x.trim());
+    const rf = fold(r || '');
+    if (!rf || rf === 'cameroon' || rf === 'cameroun' || rf === 'cm') {
+      const cm = resolveCameroonPlace(c || '');
+      if (cm) return cm;
+    }
+  }
+
   const cleaned = input.replace(/\b(usa|united states)\b/gi, '').replace(/^[,\s]+|[,\s]+$/g, '').trim();
   if (!cleaned) return null;
   const trimmed = cleaned;
@@ -755,6 +785,11 @@ export function resolveAddress(query: AddressQuery): GeoLocationResult | null {
   if (!code || code === 'US') {
     const region = (query.region || '').trim();
     return resolveLocation(region ? `${city}, ${region}` : city);
+  }
+
+  if (code === 'CM') {
+    const cm = resolveCameroonPlace(city);
+    if (cm) return cm;
   }
 
   const gateway = resolveGatewayLocation(`${city}, ${code}`);

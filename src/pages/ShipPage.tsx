@@ -27,6 +27,7 @@ import { COMPANY } from '../config/brand';
 import { SERVICE_OPTIONS, type ServiceOptionId } from '../data/serviceOptions';
 import { Plane as IconAir, Ship as IconSea, TrainFront as IconRail, Truck as IconRoad, Warehouse as IconStore, Bike as IconBike } from 'lucide-react';
 import { documentTitle } from '../components/DocumentBrand';
+import { PlaceInput } from '../components/forms/PlaceInput';
 import { CountrySelect } from '../components/forms/CountrySelect';
 import { PhoneInput } from '../components/forms/PhoneInput';
 import { MeasureInput, MoneyInput, UnitToggle, useUnitLabels } from '../components/forms/UnitControls';
@@ -63,7 +64,7 @@ interface AddressFieldsProps {
   postcode: string;
   onPostcode: (v: string) => void;
   cityPlaceholder: string;
-  labels: { country: string; countrySearch: string; city: string; region: string; postcode: string; optional: string };
+  labels: { country: string; countrySearch: string; city: string; region: string; postcode: string; optional: string; cityPick: string; cityNoMatch: string; cityList: string };
 }
 
 // Country first (searchable), then city, then the optional region and postcode for that country.
@@ -75,7 +76,7 @@ const AddressFields: React.FC<AddressFieldsProps> = (f) => (
     </div>
     <div className="form-group">
       <label htmlFor={`${f.idPrefix}-city`}>{f.labels.city} *</label>
-      <input id={`${f.idPrefix}-city`} type="text" required value={f.city} onChange={(e) => f.onCity(e.target.value)} className="tx-form-input" placeholder={f.cityPlaceholder} />
+      <PlaceInput id={`${f.idPrefix}-city`} country={f.country} required value={f.city} onChange={f.onCity} onPick={(p) => f.onRegion(p.region)} className="tx-form-input" placeholder={f.country === 'CM' ? f.labels.cityPick : f.cityPlaceholder} emptyText={f.labels.cityNoMatch} listLabel={f.labels.cityList} />
     </div>
     <div className="form-group">
       <label htmlFor={`${f.idPrefix}-region`}>{f.labels.region} <span className="tx-field-optional">{f.labels.optional}</span></label>
@@ -119,7 +120,7 @@ export const ShipPage: React.FC<ShipPageProps> = ({ onTrack, onNavigate }) => {
   const NEXT_STEPS = [t('done.stepLabel'), t('done.stepReady'), t('done.stepTrack')];
   const regionLabel = (code: string) => (code === 'US' ? t('fields.state') : code === 'CA' ? t('fields.province') : t('fields.region'));
   const postcodeLabel = (code: string) => (code === 'US' ? t('fields.zip') : code === 'CA' ? t('fields.postal') : t('fields.postcode'));
-  const addressLabels = (country: string) => ({ country: t('fields.country'), countrySearch: t('fields.countrySearch'), city: t('fields.city'), region: regionLabel(country), postcode: postcodeLabel(country), optional: t('fields.optional') });
+  const addressLabels = (country: string) => ({ country: t('fields.country'), countrySearch: t('fields.countrySearch'), city: t('fields.city'), region: regionLabel(country), postcode: postcodeLabel(country), optional: t('fields.optional'), cityPick: t('fields.cityPickPlaceholder'), cityNoMatch: t('fields.cityNoMatch'), cityList: t('fields.cityListLabel') });
   const modeLabel = (m: TransportMode) => t(`modes.${m}`);
   const { createShipment, generateDocument } = useAdminData();
   const units = useUnitLabels();

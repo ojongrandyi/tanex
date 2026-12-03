@@ -73,7 +73,7 @@ export function searchCountries(query: string): Country[] {
 }
 
 // Field labels that fit the country. State/region and postcode are optional everywhere.
-export const regionLabel = (code: string) => (code === 'US' ? 'State' : code === 'CA' ? 'Province' : 'State/Region');
+export const regionLabel = (code: string) => (code === 'US' ? 'State' : code === 'CA' ? 'Province' : code === 'CM' ? 'Region' : 'State/Region');
 export const postcodeLabel = (code: string) => (code === 'US' ? 'ZIP code' : code === 'CA' ? 'Postal code' : 'Postcode');
 
 /**
