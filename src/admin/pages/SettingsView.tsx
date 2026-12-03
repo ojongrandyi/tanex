@@ -599,7 +599,7 @@ export const SettingsView: React.FC = () => {
                   <input
                     type="text"
                     disabled
-                    value="USD ($) — United States Dollar"
+                    value={`${CURRENCY_NAMES[currencyPreview.currency]} (${currencyPreview.currency})`}
                     className="settings-input disabled-bg"
                   />
                   <small>{TXT.pricesAreStoredInUs}</small>

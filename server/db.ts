@@ -438,6 +438,7 @@ export function initDatabase() {
       headquartersAddress: HQ_ADDRESS,
       dotNumber: '',
       displayCurrency: 'XAF',
+      exchangeRates: { XAF: 650 },
       piiMaskingEnabled: true,
       mapVisibility: 'CITY',
       cloakInternalNotes: true,
@@ -459,6 +460,11 @@ export function initDatabase() {
         existing.headquartersAddress = existing.headquarters;
       }
       delete existing.headquarters;
+      changed = true;
+    }
+    // Owner rate 2026-12-03: 650 XAF = 1 USD, filled in only when no XAF rate was ever saved.
+    if (!(Number(existing.exchangeRates?.XAF) > 0)) {
+      existing.exchangeRates = { ...(existing.exchangeRates || {}), XAF: 650 };
       changed = true;
     }
     if (changed) {

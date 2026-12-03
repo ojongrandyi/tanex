@@ -136,7 +136,7 @@ export const NewProofsPanel: React.FC<NewProofsPanelProps> = ({ newProofsCount, 
                       {TXT.due} <b>{p.payment ? formatPaymentAmount(p.payment.amount, p.payment.currency) : '—'}</b>
                     </span>
                     <span className={mismatch ? 'new-proof-mismatch' : undefined}>
-                      {TXT.sent} <b>{p.amountSent !== null ? formatPaymentAmount(p.amountSent, p.payment?.currency ?? 'USD') : '—'}</b>
+                      {TXT.sent} <b>{p.amountSent !== null ? formatPaymentAmount(p.amountSent, p.payment?.currency ?? 'XAF') : '—'}</b>
                       {mismatch && <><AlertTriangle size={12} aria-hidden="true" /><em>{TXT.differs}</em></>}
                     </span>
                   </div>

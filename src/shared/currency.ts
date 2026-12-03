@@ -1,11 +1,15 @@
 // Money display (tracker 2.7). Shared by the browser and the server.
 //
 // Amounts are stored in USD — every existing record is. The admin picks a display currency in
-// Settings (USD, XAF, NGN, GBP or EUR) and enters its exchange rate; prices are converted for
-// display and admin price inputs are converted back to USD. A non-USD currency without a valid
-// rate keeps showing USD, so a $350 quote can never appear as ₦350.
+// Settings (XAF, USD, NGN, GBP or EUR) and enters its exchange rate; prices are converted for
+// display and admin price inputs are converted back to USD. XAF is the default and falls back to
+// the owner's rate of 650 XAF per 1 USD (2026-12-03) until the admin enters another. Any other
+// currency without a valid rate keeps showing USD, so a $350 quote can never appear as ₦350.
 
-export const DISPLAY_CURRENCIES = ['USD', 'XAF', 'NGN', 'GBP', 'EUR'] as const;
+export const DISPLAY_CURRENCIES = ['XAF', 'USD', 'NGN', 'GBP', 'EUR'] as const;
+export const DEFAULT_DISPLAY_CURRENCY: DisplayCurrency = 'XAF';
+/** Owner-supplied rate (2026-12-03): 650 XAF = 1 USD. Used only when Settings holds no XAF rate. */
+export const DEFAULT_XAF_PER_USD = 650;
 export type DisplayCurrency = typeof DISPLAY_CURRENCIES[number];
 
 export const CURRENCY_NAMES: Record<DisplayCurrency, string> = {
@@ -33,9 +37,10 @@ export interface ResolvedCurrency {
 export function resolveCurrency(settings: CurrencySettings | null | undefined): ResolvedCurrency {
   const chosen = (DISPLAY_CURRENCIES as readonly string[]).includes(settings?.displayCurrency || '')
     ? (settings!.displayCurrency as DisplayCurrency)
-    : 'USD';
+    : DEFAULT_DISPLAY_CURRENCY;
   if (chosen === 'USD') return { currency: 'USD', rate: 1, missingRate: false };
-  const rate = Number(settings?.exchangeRates?.[chosen]);
+  let rate = Number(settings?.exchangeRates?.[chosen]);
+  if (chosen === 'XAF' && !(Number.isFinite(rate) && rate > 0)) rate = DEFAULT_XAF_PER_USD;
   if (!Number.isFinite(rate) || rate <= 0) return { currency: 'USD', rate: 1, missingRate: true };
   return { currency: chosen, rate, missingRate: false };
 }

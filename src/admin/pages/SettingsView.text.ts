@@ -55,7 +55,7 @@ export const SETTINGS_VIEW_TEXT_EN = {
   defaultQuoteOfferValidityWindow: 'Default Quote Offer Validity Window (Days)',
   guaranteesQuotedShippingTariffsFor: 'Guarantees quoted shipping tariffs for the specified number of calendar days (e.g. 14 days).',
   displayCurrency: 'Display Currency',
-  pricesAreStoredInUsd: 'Prices are stored in USD and shown to customers and staff in this currency.',
+  pricesAreStoredInUsd: 'Prices are stored in USD and shown to customers and staff in this currency. XAF uses 650 XAF = 1 USD unless you enter another rate.',
   exchangeRate1Usd: 'Exchange Rate (1 USD = ?',
   enterTheRateToSwitch: 'Enter the rate to switch prices to',
   untilThenTheyStayIn: '. Until then they stay in USD.',

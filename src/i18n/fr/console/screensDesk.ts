@@ -156,7 +156,7 @@ export const settingsView: W<'settingsView'> = {
   defaultQuoteOfferValidityWindow: 'Durée de validité par défaut des devis (jours)',
   guaranteesQuotedShippingTariffsFor: 'Garantit les prix proposés pendant le nombre de jours calendaires indiqué (ex. : 14 jours).',
   displayCurrency: "Devise d'affichage",
-  pricesAreStoredInUsd: 'Les prix sont enregistrés en USD et affichés aux clients et au personnel dans cette devise.',
+  pricesAreStoredInUsd: 'Les prix sont enregistrés en USD et affichés aux clients et au personnel dans cette devise. Le XAF utilise 650 XAF = 1 USD sauf si vous saisissez un autre taux.',
   exchangeRate1Usd: 'Taux de change (1 USD = ?',
   enterTheRateToSwitch: 'Saisissez le taux pour afficher les prix en',
   untilThenTheyStayIn: ". D'ici là, ils restent en USD.",

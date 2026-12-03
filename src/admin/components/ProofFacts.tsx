@@ -38,7 +38,7 @@ export const ProofFacts: React.FC<{ proof: AdminPaymentProof }> = ({ proof: p })
       <div>
         <dt>{TXT.amountSent}</dt>
         <dd className={mismatch ? 'proof-mismatch' : undefined}>
-          {p.amountSent !== null ? formatPaymentAmount(p.amountSent, p.payment?.currency ?? 'USD') : '—'}
+          {p.amountSent !== null ? formatPaymentAmount(p.amountSent, p.payment?.currency ?? 'XAF') : '—'}
           {mismatch && <small> {TXT.differsFromTheAmountDue}</small>}
         </dd>
       </div>

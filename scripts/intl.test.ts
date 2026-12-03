@@ -36,17 +36,19 @@ test('units: display formatting, including records stored before this change', (
 });
 
 test('currency: USD stored, shown in the admin currency only with a rate', () => {
-  assert.deepEqual(resolveCurrency({}), { currency: 'USD', rate: 1, missingRate: false });
+  assert.deepEqual(resolveCurrency({}), { currency: 'XAF', rate: 650, missingRate: false });
   assert.deepEqual(resolveCurrency({ displayCurrency: 'NGN' }), { currency: 'USD', rate: 1, missingRate: true });
   assert.deepEqual(resolveCurrency({ displayCurrency: 'NGN', exchangeRates: { NGN: 0 } }), { currency: 'USD', rate: 1, missingRate: true });
-  assert.deepEqual(resolveCurrency({ displayCurrency: 'XYZ' }), { currency: 'USD', rate: 1, missingRate: false });
+  assert.deepEqual(resolveCurrency({ displayCurrency: 'XYZ' }), { currency: 'XAF', rate: 650, missingRate: false });
+  assert.deepEqual(resolveCurrency({ displayCurrency: 'USD' }), { currency: 'USD', rate: 1, missingRate: false });
   const ngn = resolveCurrency({ displayCurrency: 'NGN', exchangeRates: { NGN: 1500 } });
   assert.equal(formatMoney(350, ngn), 'NGN 525,000.00'.replace('NGN ', '₦'));
-  assert.equal(formatMoney(350, resolveCurrency({})), '$350.00');
+  assert.equal(formatMoney(350, resolveCurrency({ displayCurrency: 'USD' })), '$350.00');
+  assert.match(formatMoney(350, resolveCurrency({})), /^227,500\sFCFA$/);
   assert.equal(formatMoney(350, resolveCurrency({ displayCurrency: 'GBP', exchangeRates: { GBP: 0.8 } })), '£280.00');
   assert.equal(formatMoney(350, resolveCurrency({ displayCurrency: 'EUR', exchangeRates: { EUR: 0.9 } })), '€315.00');
-  // XAF (TanEx default): no decimals; without a rate it stays in USD.
-  assert.deepEqual(resolveCurrency({ displayCurrency: 'XAF' }), { currency: 'USD', rate: 1, missingRate: true });
+  // XAF (TanEx default): no decimals; without a saved rate it uses the owner's 650 XAF per USD.
+  assert.deepEqual(resolveCurrency({ displayCurrency: 'XAF' }), { currency: 'XAF', rate: 650, missingRate: false });
   // XAF after the amount, no decimals (D.3 decision, owner flyer "500 FCFA"); French grouping in French.
   assert.match(formatMoney(350, resolveCurrency({ displayCurrency: 'XAF', exchangeRates: { XAF: 600 } })), /^210,000\sFCFA$/);
   assert.match(formatMoney(350, resolveCurrency({ displayCurrency: 'XAF', exchangeRates: { XAF: 600 } }), { locale: 'fr-CM' }), /^210\s000\sFCFA$/);
