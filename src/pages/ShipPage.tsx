@@ -28,6 +28,7 @@ import { SERVICE_OPTIONS, type ServiceOptionId } from '../data/serviceOptions';
 import { Plane as IconAir, Ship as IconSea, TrainFront as IconRail, Truck as IconRoad, Warehouse as IconStore, Bike as IconBike } from 'lucide-react';
 import { documentTitle } from '../components/DocumentBrand';
 import { PlaceInput } from '../components/forms/PlaceInput';
+import { RegionSelect } from '../components/forms/RegionSelect';
 import { CountrySelect } from '../components/forms/CountrySelect';
 import { PhoneInput } from '../components/forms/PhoneInput';
 import { MeasureInput, MoneyInput, UnitToggle, useUnitLabels } from '../components/forms/UnitControls';
@@ -76,11 +77,11 @@ const AddressFields: React.FC<AddressFieldsProps> = (f) => (
     </div>
     <div className="form-group">
       <label htmlFor={`${f.idPrefix}-city`}>{f.labels.city} *</label>
-      <PlaceInput id={`${f.idPrefix}-city`} country={f.country} required value={f.city} onChange={f.onCity} onPick={(p) => f.onRegion(p.region)} className="tx-form-input" placeholder={f.country === 'CM' ? f.labels.cityPick : f.cityPlaceholder} emptyText={f.labels.cityNoMatch} listLabel={f.labels.cityList} />
+      <PlaceInput id={`${f.idPrefix}-city`} country={f.country} required value={f.city} onChange={f.onCity} region={f.region} onPick={(p) => f.onRegion(p.region)} className="tx-form-input" placeholder={f.cityPlaceholder} pickPlaceholder={f.labels.cityPick} emptyText={f.labels.cityNoMatch} listLabel={f.labels.cityList} />
     </div>
     <div className="form-group">
       <label htmlFor={`${f.idPrefix}-region`}>{f.labels.region} <span className="tx-field-optional">{f.labels.optional}</span></label>
-      <input id={`${f.idPrefix}-region`} type="text" value={f.region} onChange={(e) => f.onRegion(e.target.value)} className="tx-form-input" />
+      <RegionSelect id={`${f.idPrefix}-region`} country={f.country} value={f.region} onChange={f.onRegion} className="tx-form-input" />
     </div>
     <div className="form-group">
       <label htmlFor={`${f.idPrefix}-postcode`}>{f.labels.postcode} <span className="tx-field-optional">{f.labels.optional}</span></label>

@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { resolveAddress, resolveAddressPrecise, resolveLocation, STATE_NAMES } from '../../services/geocodingService';
 import { PlaceInput } from '../../components/forms/PlaceInput';
-import { CAMEROON_REGIONS } from '../../data/cameroonPlaces';
+import { RegionSelect } from '../../components/forms/RegionSelect';
 import { CountrySelect } from '../../components/forms/CountrySelect';
 import { PhoneInput } from '../../components/forms/PhoneInput';
 import { MeasureInput, MoneyInput, UnitToggle, useUnitLabels } from '../../components/forms/UnitControls';
@@ -1497,9 +1497,6 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
 
 
               {/* Shared US States Datalist */}
-              <datalist id="cm-regions-list">
-                {CAMEROON_REGIONS.map((r) => <option key={r} value={r} />)}
-              </datalist>
               <datalist id="us-states-list">
                 {Object.entries(STATE_NAMES).map(([code, name]) => (
                   <option key={code} value={code}>{code} — {name}</option>
@@ -1586,8 +1583,10 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
                       country={senderCountry}
                       value={senderCity}
                       onChange={setSenderCity}
+                      region={senderState}
                       onPick={(p) => setSenderState(p.region)}
-                      placeholder={senderCountry === 'CM' ? TXT.startTypingTownEGDouala : TXT.eGLagos}
+                      placeholder={TXT.eGLagos}
+                      pickPlaceholder={TXT.startTypingTownEGDouala}
                       emptyText={TXT.noMatchUsedAsTyped}
                       listLabel={TXT.townsInCameroon}
                     />
@@ -1597,13 +1596,13 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
                 <div className="input-grid-2">
                   <div className="input-field">
                     <label htmlFor="sender-region">{regionLabel(senderCountry)} {TXT.optional}</label>
-                    <input
+                    <RegionSelect
                       id="sender-region"
-                      type="text"
-                      list={senderCountry === 'US' ? 'us-states-list' : senderCountry === 'CM' ? 'cm-regions-list' : undefined}
+                      country={senderCountry}
                       value={senderState}
-                      onChange={e => setSenderState(senderCountry === 'US' ? e.target.value.toUpperCase() : e.target.value)}
-                      maxLength={60}
+                      onChange={setSenderState}
+                      listId={senderCountry === 'US' ? 'us-states-list' : undefined}
+                      upperCase={senderCountry === 'US'}
                     />
                     {senderStateWarning && (
                       <span className="field-hint-txt" style={{ fontSize: '0.65rem', color: '#dc2626', display: 'block', marginTop: '0.2rem' }}>
@@ -1692,8 +1691,10 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
                       country={recipientCountry}
                       value={recipientCity}
                       onChange={setRecipientCity}
+                      region={recipientState}
                       onPick={(p) => setRecipientState(p.region)}
-                      placeholder={recipientCountry === 'CM' ? TXT.startTypingTownEGDouala : TXT.eGLondon}
+                      placeholder={TXT.eGLondon}
+                      pickPlaceholder={TXT.startTypingTownEGDouala}
                       emptyText={TXT.noMatchUsedAsTyped}
                       listLabel={TXT.townsInCameroon}
                     />
@@ -1703,13 +1704,13 @@ export const CreateShipmentView: React.FC<CreateShipmentViewProps> = ({
                 <div className="input-grid-2">
                   <div className="input-field">
                     <label htmlFor="recipient-region">{regionLabel(recipientCountry)} {TXT.optional}</label>
-                    <input
+                    <RegionSelect
                       id="recipient-region"
-                      type="text"
-                      list={recipientCountry === 'US' ? 'us-states-list' : recipientCountry === 'CM' ? 'cm-regions-list' : undefined}
+                      country={recipientCountry}
                       value={recipientState}
-                      onChange={e => setRecipientState(recipientCountry === 'US' ? e.target.value.toUpperCase() : e.target.value)}
-                      maxLength={60}
+                      onChange={setRecipientState}
+                      listId={recipientCountry === 'US' ? 'us-states-list' : undefined}
+                      upperCase={recipientCountry === 'US'}
                     />
                     {recipientStateWarning && (
                       <span className="field-hint-txt" style={{ fontSize: '0.65rem', color: '#dc2626', display: 'block', marginTop: '0.2rem' }}>

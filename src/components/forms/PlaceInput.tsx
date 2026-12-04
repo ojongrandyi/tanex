@@ -1,17 +1,22 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { searchCameroonPlaces, type CameroonPlace } from '../../data/cameroonPlaces';
+import { searchPlaces, type CountryPlace } from '../../data/countryPlaces';
+import { useCountryPlaces } from './useCountryPlaces';
 import './FormControls.css';
 
 interface PlaceInputProps {
-  /** ISO 3166-1 alpha-2 of the chosen country. Suggestions exist for CM; others get a plain input. */
+  /** ISO 3166-1 alpha-2 of the chosen country. Suggestions exist where the country has town data; others get a plain input. */
   country: string;
+  /** The region chosen in the form: its towns are suggested first. */
+  region?: string;
   value: string;
   onChange: (city: string) => void;
   /** Called when a suggestion is picked, so the form can also fill the region. */
-  onPick?: (place: CameroonPlace) => void;
+  onPick?: (place: CountryPlace) => void;
   id?: string;
   className?: string;
   placeholder?: string;
+  /** Placeholder used instead once suggestions are available for the country. */
+  pickPlaceholder?: string;
   required?: boolean;
   /** Shown when nothing matches; the typed text is still accepted. */
   emptyText?: string;
@@ -19,28 +24,30 @@ interface PlaceInputProps {
   listLabel?: string;
 }
 
-// City field with type-ahead for Cameroon (ARIA combobox, same behaviour as CountrySelect):
+// City field with type-ahead for every country that has town data (ARIA combobox, same behaviour as CountrySelect):
 // suggestions never block free text, so a village that is not listed still works and is placed by
 // the live geocoder.
 export const PlaceInput: React.FC<PlaceInputProps> = ({
-  country, value, onChange, onPick, id, className = '', placeholder, required, emptyText = 'No match: your text will be used as typed', listLabel = 'Towns'
+  country, region, value, onChange, onPick, id, className = '', placeholder, pickPlaceholder, required, emptyText = 'No match: your text will be used as typed', listLabel = 'Towns'
 }) => {
   const autoId = useId();
   const inputId = id || `place-${autoId}`;
   const listId = `${inputId}-list`;
-  const enabled = country === 'CM';
+  const data = useCountryPlaces(country);
+  const enabled = !!data && data.places.length > 0;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
-  const matches = useMemo(() => (enabled && open ? searchCameroonPlaces(value, 8) : []), [enabled, open, value]);
+  const matches = useMemo(() => (data && enabled && open ? searchPlaces(data, value, region, 8) : []), [data, enabled, open, value, region]);
 
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [active]);
 
-  const choose = (p: CameroonPlace) => {
+  const choose = (p: CountryPlace) => {
     onChange(p.name);
-    onPick?.(p);
+    // A town GeoNames lists without a region keeps the region the user already chose.
+    onPick?.({ ...p, region: p.region || region || '' });
     setOpen(false);
   };
 
@@ -64,7 +71,7 @@ export const PlaceInput: React.FC<PlaceInputProps> = ({
         aria-activedescendant={enabled && open && matches[active] ? `${listId}-${active}` : undefined}
         autoComplete="off"
         className={className}
-        placeholder={placeholder}
+        placeholder={enabled && pickPlaceholder ? pickPlaceholder : placeholder}
         required={required}
         value={value}
         onChange={(e) => { onChange(e.target.value); setOpen(true); setActive(0); }}

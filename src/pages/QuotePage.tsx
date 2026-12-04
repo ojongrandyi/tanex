@@ -3,6 +3,7 @@ import { CheckCircle2, MapPin, Send, FileText, Truck, User, Package, RotateCcw, 
 import { api } from '../services/api';
 import { useAdminData } from '../context/AdminDataContext';
 import { PlaceInput } from '../components/forms/PlaceInput';
+import { RegionSelect } from '../components/forms/RegionSelect';
 import { CountrySelect } from '../components/forms/CountrySelect';
 import { PhoneInput } from '../components/forms/PhoneInput';
 import { MeasureInput, MoneyInput, UnitToggle, useUnitLabels } from '../components/forms/UnitControls';
@@ -232,13 +233,13 @@ export const QuotePage: React.FC<QuotePageProps> = ({ onNavigate, initialService
                       </div>
                       <div className="form-group">
                         <label htmlFor={`${side.key}-city`}>{t('form.city')} {req}</label>
-                        <PlaceInput id={`${side.key}-city`} country={side.country} required value={side.city} onChange={side.setCity} onPick={(p) => side.setRegion(p.region)} placeholder={side.country === 'CM' ? t('form.cityPickPlaceholder') : side.placeholder} emptyText={t('form.cityNoMatch')} listLabel={t('form.cityListLabel')} className="tx-form-input" />
+                        <PlaceInput id={`${side.key}-city`} country={side.country} required value={side.city} onChange={side.setCity} region={side.region} onPick={(p) => side.setRegion(p.region)} placeholder={side.placeholder} pickPlaceholder={t('form.cityPickPlaceholder')} emptyText={t('form.cityNoMatch')} listLabel={t('form.cityListLabel')} className="tx-form-input" />
                       </div>
                     </div>
                     <div className="form-row-2">
                       <div className="form-group">
                         <label htmlFor={`${side.key}-region`}>{regionLabel(side.country)} {opt}</label>
-                        <input id={`${side.key}-region`} type="text" value={side.region} onChange={(e) => side.setRegion(e.target.value)} className="tx-form-input" />
+                        <RegionSelect id={`${side.key}-region`} country={side.country} value={side.region} onChange={side.setRegion} className="tx-form-input" />
                       </div>
                       <div className="form-group">
                         <label htmlFor={`${side.key}-postcode`}>{postcodeLabel(side.country)} {opt}</label>

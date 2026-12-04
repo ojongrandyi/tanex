@@ -9,6 +9,7 @@
 import { ROUTING_HUBS as GATEWAYS, getRoutingHub as getGateway, type RoutingHub as Gateway } from '../data/routingHubs.js';
 import { US_STATE_ZONES, timeZoneForPlace } from '../shared/timeZones.js';
 import { CAMEROON_PLACES, type CameroonPlace } from '../data/cameroonPlaces.js';
+import { findPlace, findRegion, getLoadedCountryPlaces, loadCountryPlaces, type CountryPlace, type CountryPlaces } from '../data/countryPlaces.js';
 
 export interface GeoLocationResult {
   formattedAddress?: string;
@@ -217,6 +218,56 @@ for (const p of CAMEROON_PLACES) {
     const key = k.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
     if (!CAMEROON_BY_NAME.has(key)) CAMEROON_BY_NAME.set(key, p);
   }
+}
+
+const REGION_NAMES = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
+const countryName = (code: string) => REGION_NAMES?.of(code) || code;
+const plainRegion = (label: string) => label.replace(/^[A-Z]{2} — /, '');
+
+function dataResult(data: CountryPlaces, place: CountryPlace): GeoLocationResult {
+  const region = data.regions.find((r) => r.value === place.region);
+  return {
+    city: place.name,
+    state: data.code === 'US' ? place.region : data.code,
+    stateFull: region ? plainRegion(region.label) : undefined,
+    country: countryName(data.code),
+    countryCode: data.code,
+    lat: place.lat,
+    lng: place.lng,
+    timezone: place.timezone || timeZoneForPlace({ city: place.name, countryCode: data.code, lat: place.lat, lng: place.lng }),
+    facilityName: `${place.name} Terminal`,
+    isExactCoordinate: true
+  };
+}
+
+/** Exact offline match from the loaded country data; null when it is not loaded or the town is not listed. */
+function resolveFromCountryData(code: string, city: string, region?: string): GeoLocationResult | null {
+  const data = getLoadedCountryPlaces(code);
+  const place = data && findPlace(data, city, region);
+  return data && place ? dataResult(data, place) : null;
+}
+
+/**
+ * Last-resort point for a town nobody could place: the chosen region's largest town, else the
+ * country's. Always flagged isExactCoordinate: false so staff can see it is approximate.
+ */
+function approximateFromCountryData(code: string, city: string, region?: string): GeoLocationResult | null {
+  const data = getLoadedCountryPlaces(code);
+  if (!data) return null;
+  const r = region ? findRegion(data, region) : undefined;
+  const point = r && r.lat !== undefined && r.lng !== undefined ? { lat: r.lat, lng: r.lng } : data.center;
+  return {
+    city,
+    state: code === 'US' ? r?.value : code,
+    stateFull: r ? plainRegion(r.label) : undefined,
+    country: countryName(code),
+    countryCode: code,
+    lat: point.lat,
+    lng: point.lng,
+    timezone: timeZoneForPlace({ city, countryCode: code, lat: point.lat, lng: point.lng }),
+    facilityName: `${city} Terminal`,
+    isExactCoordinate: false
+  };
 }
 
 export function resolveCameroonPlace(city: string): GeoLocationResult | null {
@@ -784,13 +835,20 @@ export function resolveAddress(query: AddressQuery): GeoLocationResult | null {
   if (!city) return null;
   if (!code || code === 'US') {
     const region = (query.region || '').trim();
-    return resolveLocation(region ? `${city}, ${region}` : city);
+    const usHit = resolveLocation(region ? `${city}, ${region}` : city);
+    if (usHit?.isExactCoordinate || !code) return usHit;
+    // Not a metro in the U.S. table: the worldwide town data knows the rest of the country.
+    return resolveFromCountryData('US', city, region) || usHit;
   }
 
   if (code === 'CM') {
     const cm = resolveCameroonPlace(city);
     if (cm) return cm;
   }
+
+  // Worldwide town data (src/data/countryPlaces.ts), once that country's file has been loaded.
+  const fromData = resolveFromCountryData(code, city, query.region);
+  if (fromData) return fromData;
 
   const gateway = resolveGatewayLocation(`${city}, ${code}`);
   if (gateway) return { ...gateway, city };
@@ -808,13 +866,19 @@ export function resolveAddress(query: AddressQuery): GeoLocationResult | null {
  * app's convention: state code for U.S. addresses, ISO country code elsewhere.
  */
 export async function resolveAddressPrecise(query: AddressQuery, countryName?: string): Promise<GeoLocationResult | null> {
+  const code = (query.countryCode || '').trim().toUpperCase();
+  // Load the country's town list first (cached, 20-300 KB): most towns then resolve instantly and
+  // exactly, with no dependency on the live geocoder.
+  if (code) await loadCountryPlaces(code);
   const local = resolveAddress(query);
   if (local?.isExactCoordinate) return local;
-  const code = (query.countryCode || '').trim().toUpperCase();
   const text = [query.street, query.city, query.region, countryName || code].map((s) => (s || '').trim()).filter(Boolean).join(', ');
   const live = await geocodeAddressLive(text, code || undefined);
   if (live && code && code !== 'US') {
     return { ...live, city: query.city.trim() || live.city, state: code, countryCode: code };
   }
-  return live || local;
+  if (live) return live;
+  // The live service failed or knows nothing: never block the booking on it. Use the chosen
+  // region (or country) as an approximate, flagged point instead of an error.
+  return approximateFromCountryData(code, query.city.trim(), query.region) || local;
 }
