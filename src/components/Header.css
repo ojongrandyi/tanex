@@ -224,6 +224,17 @@ a.tx-lang__opt:hover { color: var(--tx-text); text-decoration: underline; text-u
 }
 .tx-drawer__sublink:hover, .tx-drawer__sublink[aria-current='page'] { color: var(--tx-text); }
 .tx-drawer__lang { display: flex; justify-content: center; }
+.tx-drawer__install .tx-btn svg { width: 18px; height: 18px; flex: none; }
+.tx-drawer__install { display: grid; gap: var(--tx-space-2); }
+.tx-drawer__install-hint {
+  margin: 0;
+  padding: var(--tx-space-3) var(--tx-space-4);
+  border-radius: var(--tx-radius-card);
+  background: var(--tx-surface);
+  border: 1px solid var(--tx-border);
+  color: var(--tx-text);
+  font-size: 0.9rem;
+}
 .tx-drawer__help {
   margin-top: auto;
   padding: var(--tx-space-4);

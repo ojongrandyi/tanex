@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Clock, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
+import { ChevronDown, Clock, Download, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
 import {
   COMPANY,
   LOGO_ALT,
@@ -16,6 +16,7 @@ import { formatOpeningHoursIn } from '../i18n/format';
 import { loadLocale, storeLocale } from '../i18n/runtime';
 import { LOCALES, type Locale } from '../i18n/types';
 import { buttonClass } from './ui';
+import { promptSiteInstall, useInstallMode } from '../utils/siteInstall';
 import './Header.css';
 
 // Public site header (CONTENT §1.2, design/direction.html): dark utility bar on desktop, then a
@@ -146,6 +147,8 @@ export const Header: React.FC<HeaderProps> = ({ activePage = 'home', onNavigate 
   const { phone, phoneHref, email } = useCompanyContact();
   const hours = formatOpeningHoursIn(locale);
   const uid = useId().replace(/:/g, '');
+  const installMode = useInstallMode();
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
 
   const toggleRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -475,6 +478,28 @@ export const Header: React.FC<HeaderProps> = ({ activePage = 'home', onNavigate 
             <a href={hrefFor('shop')} className={buttonClass('primary', 'lg', true)} onClick={go('shop')}>
               {t('header.shopNow')}
             </a>
+
+            {installMode !== 'none' && (
+              <div className="tx-drawer__install">
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'lg', true)}
+                  aria-expanded={installMode === 'prompt' ? undefined : showInstallHelp}
+                  onClick={() => {
+                    if (installMode === 'prompt') { setDrawerOpen(false); void promptSiteInstall(); }
+                    else setShowInstallHelp((v) => !v);
+                  }}
+                >
+                  <Download aria-hidden="true" />
+                  {t('header.getApp')}
+                </button>
+                {installMode !== 'prompt' && showInstallHelp && (
+                  <p className="tx-drawer__install-hint" role="status">
+                    {t('header.getAppIos')}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="tx-drawer__lang">
               <LanguageSwitch onSwitched={() => setDrawerOpen(false)} />

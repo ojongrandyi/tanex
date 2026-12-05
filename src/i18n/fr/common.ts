@@ -18,6 +18,8 @@ const common = {
     quote: 'Demander un devis',
     shop: 'Boutique',
     shopNow: 'Acheter maintenant',
+    getApp: "Obtenir l'application",
+    getAppIos: "Pour installer : touchez Partager, puis Sur l'écran d'accueil.",
     allServices: 'Tous les services',
     openMenu: 'Ouvrir le menu',
     closeMenu: 'Fermer le menu',

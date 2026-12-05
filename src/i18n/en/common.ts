@@ -41,6 +41,8 @@ const common = {
     quote: 'Get a Quote',
     shop: 'Shop',
     shopNow: 'Shop Now',
+    getApp: 'Get the app',
+    getAppIos: 'To install: tap Share, then Add to Home Screen.',
     allServices: 'All services',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
