@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Clock, Download, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Clock, Download, Home, Info, Mail, MapPin, Menu, MessageCircle, Newspaper, PackageSearch, Phone, ShoppingBag, Truck, X, type LucideIcon } from 'lucide-react';
 import {
   COMPANY,
   LOGO_ALT,
@@ -51,6 +51,8 @@ interface NavItem {
   menu?: SiteLink[];
   /** Last menu entry, opening the section page itself. */
   allLabel?: string;
+  /** Leading icon in the mobile drawer. */
+  Icon: LucideIcon;
 }
 
 /** CONTENT §1.2 Services menu, in the owner's order (also the footer's Services column). */
@@ -69,13 +71,13 @@ export function servicesLinks(t: TFunction): SiteLink[] {
 // Ship and Network moved to the footer. Shop added 2026-11-19; the header button is Shop Now.
 function navItems(t: TFunction): NavItem[] {
   return [
-    { key: 'home', label: t('header.home'), page: 'home', pages: ['home'] },
-    { key: 'about', label: t('header.about'), page: 'about', pages: ['about'] },
-    { key: 'track', label: t('header.track'), page: 'track', pages: ['track', 'track-result'] },
-    { key: 'services', label: t('header.services'), page: 'services', pages: ['services'], menu: servicesLinks(t), allLabel: t('header.allServices') },
-    { key: 'shop', label: t('header.shop'), page: 'shop', pages: ['shop', 'shop-product'] },
-    { key: 'blog', label: t('header.blog'), page: 'blog', pages: ['blog'] },
-    { key: 'contact', label: t('header.contact'), page: 'contact', pages: ['contact'] },
+    { key: 'home', Icon: Home, label: t('header.home'), page: 'home', pages: ['home'] },
+    { key: 'about', Icon: Info, label: t('header.about'), page: 'about', pages: ['about'] },
+    { key: 'track', Icon: PackageSearch, label: t('header.track'), page: 'track', pages: ['track', 'track-result'] },
+    { key: 'services', Icon: Truck, label: t('header.services'), page: 'services', pages: ['services'], menu: servicesLinks(t), allLabel: t('header.allServices') },
+    { key: 'shop', Icon: ShoppingBag, label: t('header.shop'), page: 'shop', pages: ['shop', 'shop-product'] },
+    { key: 'blog', Icon: Newspaper, label: t('header.blog'), page: 'blog', pages: ['blog'] },
+    { key: 'contact', Icon: MessageCircle, label: t('header.contact'), page: 'contact', pages: ['contact'] },
   ];
 }
 
@@ -144,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({ activePage = 'home', onNavigate 
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [drawerSection, setDrawerSection] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const { phone, phoneHref, email } = useCompanyContact();
+  const { phone, phoneHref, email, whatsapp } = useCompanyContact();
   const hours = formatOpeningHoursIn(locale);
   const uid = useId().replace(/:/g, '');
   const installMode = useInstallMode();
@@ -421,107 +423,111 @@ export const Header: React.FC<HeaderProps> = ({ activePage = 'home', onNavigate 
               <a href={hrefFor('home')} className="tx-header__logo" onClick={go('home')} aria-label={t('homeLabel', { company: COMPANY })}>
                 <img src={LOGO_WORDMARK_WEB} width={LOGO_WORDMARK_WEB_WIDTH} height={LOGO_WORDMARK_WEB_HEIGHT} alt={LOGO_ALT} className="tx-header__logo-img" />
               </a>
+              <a href={hrefFor('shop')} className="tx-drawer__shop" onClick={go('shop')}>
+                {t('header.shopNow')}
+              </a>
               <button type="button" className="tx-header__toggle" aria-label={t('header.closeMenu')} onClick={() => setDrawerOpen(false)}>
                 <X aria-hidden="true" />
               </button>
             </div>
 
-            <nav className="tx-drawer__nav" aria-label={t('header.navLabel')}>
-              <ul className="tx-drawer__list">
-                {NAV.map((item) => {
-                  const current = isCurrent(item);
-                  if (!hasMenu(item)) {
+            <div className="tx-drawer__panel">
+              <nav className="tx-drawer__nav" aria-label={t('header.navLabel')}>
+                <ul className="tx-drawer__list">
+                  {NAV.map((item) => {
+                    const current = isCurrent(item);
+                    const Icon = item.Icon;
+                    if (!hasMenu(item)) {
+                      return (
+                        <li key={item.key}>
+                          <a href={hrefFor(item.page)} className={`tx-drawer__link${current ? ' is-current' : ''}`} aria-current={current ? 'page' : undefined} onClick={go(item.page)}>
+                            <Icon className="tx-drawer__icon" aria-hidden="true" />
+                            <span className="tx-drawer__label">{item.label}</span>
+                            <ChevronRight className="tx-drawer__chev" aria-hidden="true" />
+                          </a>
+                        </li>
+                      );
+                    }
+                    const open = drawerSection === item.key;
+                    const subId = `tx-drawer-sub-${item.key}-${uid}`;
                     return (
-                      <li key={item.key}>
-                        <a href={hrefFor(item.page)} className="tx-drawer__link" aria-current={current ? 'page' : undefined} onClick={go(item.page)}>
-                          {item.label}
-                        </a>
+                      <li key={item.key} className={open ? 'is-open' : undefined}>
+                        <button
+                          type="button"
+                          className={`tx-drawer__link tx-drawer__trigger${current ? ' is-current' : ''}`}
+                          aria-expanded={open}
+                          aria-controls={subId}
+                          onClick={() => setDrawerSection(open ? null : item.key)}
+                        >
+                          <Icon className="tx-drawer__icon" aria-hidden="true" />
+                          <span className="tx-drawer__label">{item.label}</span>
+                          <ChevronRight className="tx-drawer__chev" aria-hidden="true" />
+                        </button>
+                        <ul className="tx-drawer__sub" id={subId} hidden={!open}>
+                          {item.menu!.map((link) => (
+                            <li key={link.label}>
+                              <a href={hrefFor(link.page, link.param)} className="tx-drawer__sublink" onClick={go(link.page, link.param)}>
+                                {link.label}
+                              </a>
+                            </li>
+                          ))}
+                          {item.allLabel && (
+                            <li>
+                              <a href={hrefFor(item.page)} className="tx-drawer__sublink" aria-current={current ? 'page' : undefined} onClick={go(item.page)}>
+                                {item.allLabel}
+                              </a>
+                            </li>
+                          )}
+                        </ul>
                       </li>
                     );
-                  }
-                  const open = drawerSection === item.key;
-                  const subId = `tx-drawer-sub-${item.key}-${uid}`;
-                  return (
-                    <li key={item.key}>
-                      <button
-                        type="button"
-                        className={`tx-drawer__link tx-drawer__trigger${current ? ' is-current' : ''}`}
-                        aria-expanded={open}
-                        aria-controls={subId}
-                        onClick={() => setDrawerSection(open ? null : item.key)}
-                      >
-                        {item.label}
-                        <ChevronDown className="tx-nav__chevron" aria-hidden="true" />
-                      </button>
-                      <ul className="tx-drawer__sub" id={subId} hidden={!open}>
-                        {item.menu!.map((link) => (
-                          <li key={link.label}>
-                            <a href={hrefFor(link.page, link.param)} className="tx-drawer__sublink" onClick={go(link.page, link.param)}>
-                              {link.label}
-                            </a>
-                          </li>
-                        ))}
-                        {item.allLabel && (
-                          <li>
-                            <a href={hrefFor(item.page)} className="tx-drawer__sublink" aria-current={current ? 'page' : undefined} onClick={go(item.page)}>
-                              {item.allLabel}
-                            </a>
-                          </li>
-                        )}
-                      </ul>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+                  })}
+                </ul>
+              </nav>
 
-            <a href={hrefFor('shop')} className={buttonClass('primary', 'lg', true)} onClick={go('shop')}>
-              {t('header.shopNow')}
-            </a>
+              {installMode !== 'none' && (
+                <div className="tx-drawer__install">
+                  <button
+                    type="button"
+                    className="tx-drawer__app"
+                    aria-expanded={installMode === 'prompt' ? undefined : showInstallHelp}
+                    onClick={() => {
+                      if (installMode === 'prompt') { setDrawerOpen(false); void promptSiteInstall(); }
+                      else setShowInstallHelp((v) => !v);
+                    }}
+                  >
+                    <Download aria-hidden="true" />
+                    {t('header.getApp')}
+                  </button>
+                  {installMode !== 'prompt' && showInstallHelp && (
+                    <p className="tx-drawer__install-hint" role="status">
+                      {installMode === 'ios' ? t('header.getAppIos') : t('header.getAppManual')}
+                    </p>
+                  )}
+                </div>
+              )}
 
-            {installMode !== 'none' && (
-              <div className="tx-drawer__install">
-                <button
-                  type="button"
-                  className={buttonClass('secondary', 'lg', true)}
-                  aria-expanded={installMode === 'prompt' ? undefined : showInstallHelp}
-                  onClick={() => {
-                    if (installMode === 'prompt') { setDrawerOpen(false); void promptSiteInstall(); }
-                    else setShowInstallHelp((v) => !v);
-                  }}
-                >
-                  <Download aria-hidden="true" />
-                  {t('header.getApp')}
-                </button>
-                {installMode !== 'prompt' && showInstallHelp && (
-                  <p className="tx-drawer__install-hint" role="status">
-                    {t('header.getAppIos')}
-                  </p>
-                )}
-              </div>
-            )}
+              {(phone || whatsapp) && (
+                <div className="tx-drawer__contact">
+                  {phone && (
+                    <a href={phoneHref} className="tx-drawer__chip">
+                      <Phone aria-hidden="true" />
+                      {t('header.call')}
+                    </a>
+                  )}
+                  {whatsapp && (
+                    <a href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`} className="tx-drawer__chip" target="_blank" rel="noopener noreferrer">
+                      <MessageCircle aria-hidden="true" />
+                      {t('header.whatsapp')}
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
 
             <div className="tx-drawer__lang">
               <LanguageSwitch onSwitched={() => setDrawerOpen(false)} />
             </div>
-
-            {(email || phone) && (
-              <div className="tx-drawer__help">
-                <p className="tx-drawer__help-title">{t('header.needHelp')}</p>
-                {email && (
-                  <a href={`mailto:${email}`} className="tx-drawer__help-link">
-                    <Mail aria-hidden="true" />
-                    <span>{email}</span>
-                  </a>
-                )}
-                {phone && (
-                  <a href={phoneHref} className="tx-drawer__help-link">
-                    <Phone aria-hidden="true" />
-                    <span>{phone}</span>
-                  </a>
-                )}
-              </div>
-            )}
           </div>
         </div>
       )}

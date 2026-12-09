@@ -1,6 +1,6 @@
 // "Get the app" on the public site: the browser's own install prompt (Chrome/Edge/Samsung on Android)
 // or, on iPhone/iPad Safari (Apple allows no install prompt), the Add to Home Screen steps.
-// Where the browser offers neither, the button stays hidden rather than show a dead end.
+// Where the browser offers neither, the button shows the manual steps. It is hidden once installed.
 // The listener is registered when this module loads so an early prompt event is not missed.
 // The console and courier app have their own installer (src/courier/pwa.ts).
 import { useSyncExternalStore } from 'react';
@@ -10,7 +10,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-export type InstallMode = 'prompt' | 'ios' | 'none';
+export type InstallMode = 'prompt' | 'ios' | 'manual' | 'none';
 
 let installEvent: BeforeInstallPromptEvent | null = null;
 let installed = false;
@@ -49,7 +49,8 @@ function getMode(): InstallMode {
   if (installed || isStandalone()) return 'none';
   if (installEvent) return 'prompt';
   if (isIosSafari()) return 'ios';
-  return 'none';
+  // No install prompt offered (desktop, or the browser is not ready yet): show the manual steps.
+  return 'manual';
 }
 
 function subscribe(fn: () => void): () => void {
